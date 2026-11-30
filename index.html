@@ -260,7 +260,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-11-30-62';
+var APPV='2026-11-30-63';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -965,7 +965,7 @@ function openFin(type){var d=new Date().toISOString().slice(0,10);
   +'<label class="fld">Date<input class="inp" type="date" id="fn_d" value="'+d+'"></label>'
   +'<label class="fld fn-u">Supplier<select class="inp" id="fn_u" onchange="finCalc()"><option value="">—</option>'+(D.ustas||[]).map(function(u){return '<option>'+esc(u.name)+'</option>';}).join('')+'</select></label>'
   +'<label class="fld" style="grid-column:1/-1">Description<input class="inp" id="fn_a"></label>'
-  +'<label class="fld fn-pay">Payment method<select class="inp" id="fn_pm" onchange="finShow()"><option value="">—</option>'+['Labor in $','Silver in $','Fine gold in $','Silver (grams)','Fine gold (grams)','Other in $'].map(function(x){return '<option>'+x+'</option>';}).join('')+'</select></label>'
+  +'<label class="fld fn-pay">Payment method<select class="inp" id="fn_pm" onchange="finShow()"><option value="">—</option>'+['Labor in $','Silver in $','Fine gold in $','Silver (grams)','Fine gold (grams)','Wage in $','Other in $'].map(function(x){return '<option>'+x+'</option>';}).join('')+'</select></label>'
   +'<label class="fld fn-amt">Pay amount $<input class="inp" type="number" step="0.01" id="fn_pa" oninput="finCalc()"></label>'
   +'<label class="fld fn-split" style="justify-content:flex-end"><span class="seg"><label><input type="checkbox" id="fn_sp" onchange="finCalc()">Split in half (labor + silver)</label></span></label>'
   +'<label class="fld fn-gp">Gram price used $<input class="inp" type="number" step="0.001" id="fn_gp" oninput="finCalc()"></label>'
@@ -986,8 +986,8 @@ function finShow(){var t=fv('fn_t'), pm=fv('fn_pm'), show=function(cls,on){[].fo
  show('fn-u',!cash);show('fn-pay',pay);show('fn-amt',pay&&/in \$/.test(pm));show('fn-gp',pay&&(pm==='Silver in $'||pm==='Fine gold in $'));show('fn-split',pay&&pm==='Silver in $');
  show('fn-g',pur||free||(pay&&pm==='Silver (grams)'));show('fn-ag',pur||free||(pay&&(pm==='Fine gold (grams)'||pm==='Fine gold in $')));
  show('fn-lab',pur||free||(pay&&(pm==='Labor in $'||pm==='Silver in $')));show('fn-sg',pur||free||(pay&&/Silver/.test(pm)));show('fn-has',pur||free||(pay&&/Fine gold/.test(pm)));
- show('fn-oth',cash||pur||free||(pay&&(pm==='Other in $'||!pm)));show('fn-pesin',pur);
- var ol=document.getElementById('fn_o_l');if(ol)ol.textContent=cash?'Amount $':'Other $';
+ show('fn-oth',cash||pur||free||(pay&&(pm==='Other in $'||pm==='Wage in $'||!pm)));show('fn-pesin',pur);
+ var ol=document.getElementById('fn_o_l');if(ol)ol.textContent=cash?'Amount $':(pm==='Wage in $'?'Wage $':'Other $');
  var gp=document.getElementById('fn_gp');if(gp&&!gp.value){if(pm==='Silver in $')gp.value=D.finance.silverPrice||D.prices.silver;if(pm==='Fine gold in $')gp.value=D.finance.goldPrice||'';}
  finCalc();}
 function finCalc(){var t=fv('fn_t'), pm=fv('fn_pm'), u=(D.ustas||[]).find(function(x){return x.name===fv('fn_u');})||{}, r2=function(x){return Math.round(x*100)/100;}, set=function(id,val){var e=document.getElementById(id);if(e)e.value=(val===''||isNaN(val))?'':val;};
@@ -995,7 +995,7 @@ function finCalc(){var t=fv('fn_t'), pm=fv('fn_pm'), u=(D.ustas||[]).find(functi
  if(t==='Purchase'){set('fn_l',ug?r2(ug*gl):'');set('fn_s',ug?r2(ug*gk):'');set('fn_h',ag?Math.round(ag*hk*1000)/1000:'');}
  if(t==='Payment'){
   if(pm==='Labor in $')set('fn_l',pa||'');
-  if(pm==='Other in $')set('fn_o',pa||'');
+  if(pm==='Other in $'||pm==='Wage in $')set('fn_o',pa||'');
   if(pm==='Silver in $'){var sp=document.getElementById('fn_sp').checked;set('fn_l',pa&&sp?r2(pa/2):'');set('fn_s',pa&&gp?r2((sp?pa/2:pa)/gp):'');}
   if(pm==='Fine gold in $'){var has=pa&&gp?pa/gp:0;set('fn_h',has?Math.round(has*1000)/1000:'');set('fn_ag',has?r2(has/hk):'');}
   if(pm==='Silver (grams)')set('fn_s',ug?r2(ug*gk):'');
@@ -1015,7 +1015,7 @@ function openMoveEdit(i){var m=D.finance.moves[i];if(!m||!m.id)return;var v=func
   +'<label class="fld">Date<input class="inp" type="date" id="me_d" value="'+esc(m.date)+'"></label>'
   +'<label class="fld">Supplier<select class="inp" id="me_u">'+(D.ustas||[]).map(function(u){return u.name;}).concat((D.ustas||[]).some(function(u){return u.name===m.usta;})?[]:[m.usta]).map(function(x){return '<option'+(x===m.usta?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>'
   +'<label class="fld" style="grid-column:1/-1">Description<input class="inp" id="me_a" value="'+esc(m.desc)+'"></label>'
-  +'<label class="fld me-pay">Payment method<select class="inp" id="me_pm"><option value="">—</option>'+['Labor in $','Silver in $','Fine gold in $','Silver (grams)','Fine gold (grams)','Other in $'].concat(m.method&&['Labor in $','Silver in $','Fine gold in $','Silver (grams)','Fine gold (grams)','Other in $'].indexOf(m.method)<0?[m.method]:[]).map(function(x){return '<option'+(x===m.method?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>'
+  +'<label class="fld me-pay">Payment method<select class="inp" id="me_pm"><option value="">—</option>'+['Labor in $','Silver in $','Fine gold in $','Silver (grams)','Fine gold (grams)','Wage in $','Other in $'].concat(m.method&&['Labor in $','Silver in $','Fine gold in $','Silver (grams)','Fine gold (grams)','Wage in $','Other in $'].indexOf(m.method)<0?[m.method]:[]).map(function(x){return '<option'+(x===m.method?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></label>'
   +fld('Pay amount $','me_pa',m.payAmt,'0.01','me-pay')+fld('Gram price used $','me_gp',m.gprice,'0.001')
   +fld('Pieces','me_q',m.qty,'1')+fld('Silver product grams','me_ug',m.gram)+fld('Gold product grams','me_ag',m.agram)
   +fld('Labor $','me_l',m.labor)+fld('Silver g','me_s',m.silver)+fld('Fine gold g','me_h',m.gold,'0.001')
