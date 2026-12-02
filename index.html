@@ -53,6 +53,7 @@ button{font-family:inherit}
 .muted{color:#5E6472;font-size:13px}
 .h2{font-family:Manrope,sans-serif;font-size:17px;font-weight:800;margin:0 0 6px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.sortth{cursor:pointer;user-select:none;white-space:nowrap}.sortth:hover{color:#14161C}.ordsort{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:#6B7280;flex:0 0 auto}.ordsort .inp{height:34px;padding:0 10px;width:auto}
 .tab{height:36px;padding:0 14px;border-radius:20px;border:1px solid #E1E3EA;background:#fff;font:500 13px Inter,sans-serif;color:#3C4250;cursor:pointer}
 .tab.on{background:#14161C;color:#fff;border-color:#14161C}
 .thumb{width:48px;height:48px;border-radius:12px;background:#F1EDE2;display:flex;align-items:center;justify-content:center;color:#8A6508;flex:none;font-weight:700;font-size:13px;overflow:hidden}
@@ -260,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-02-69';
+var APPV='2026-12-02-70';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -423,14 +424,26 @@ function basket(){var b=D.basket, tot=b.reduce(function(a,x){return a+x.qty*x.co
  return h;}
 
 /* ---------- ORDERS ---------- */
+var ORD_SORTS=[['new','Newest first'],['old','Oldest first'],['due','Due date · soonest'],['dueL','Due date · latest'],['cust','Customer A–Z'],['metal','Metal'],['prog','Least shipped'],['progH','Most shipped'],['status','Status']];
+function ordNo(o){var m=String(o.no).match(/(\d{4})-(\d+)/);return m?Number(m[1])*10000+Number(m[2]):0;}
+function ordProg(o){return o.qty?o.shipped/o.qty:0;}
+function ordCmp(a,b){var k=S.ordSort||'new',r=0,by=function(x,y){return x<y?-1:x>y?1:0;};
+ if(k==='new'||k==='old'){r=by(a.date,b.date)||by(ordNo(a),ordNo(b));if(k==='new')r=-r;}
+ else if(k==='due'||k==='dueL'){if(!a.due!==!b.due)return a.due?-1:1;r=by(a.due,b.due);if(k==='dueL')r=-r;}
+ else if(k==='cust')r=by(String(a.cust).toLowerCase(),String(b.cust).toLowerCase());
+ else if(k==='metal')r=by(a.metal,b.metal);
+ else if(k==='prog'||k==='progH'){r=by(ordProg(a),ordProg(b));if(k==='progH')r=-r;}
+ else if(k==='status')r=by(String(a.status),String(b.status));
+ return r||by(b.date,a.date)||by(ordNo(b),ordNo(a));}
+function ordTh(lbl,asc,desc){var k=S.ordSort||'new',on=k===asc||k===desc,nx=k===asc&&desc?desc:asc;return '<th class="sortth" role="button" tabindex="0" onclick="S.ordSort=\''+nx+'\';draw()" title="Sort by '+lbl.toLowerCase()+'">'+lbl+(on?' <span style="color:#B8891A">'+(k===desc?'↓':'↑')+'</span>':'')+'</th>';}
 function orders(){var tabs=[['open','Open'],['prod','In production'],['part','Partially shipped'],['pro','Proforma'],['done','Closed'],['all','All']];
  var f={open:function(o){return !o.closed;},prod:function(o){return /production/i.test(o.status);},part:function(o){return /Partially/.test(o.status);},pro:function(o){return /Proforma/.test(o.status);},done:function(o){return o.closed;},all:function(){return true;}};
- var list=D.orders.filter(f[S.ordTab]).filter(function(o){return match(o.no+' '+o.cust+' '+o.metal+' '+o.usta);}).sort(function(a,b){return b.date.localeCompare(a.date);});
+ var list=D.orders.filter(f[S.ordTab]).filter(function(o){return match(o.no+' '+o.cust+' '+o.metal+' '+o.usta);}).sort(ordCmp);
  if(!S.sel||!D.orders.some(function(o){return o.no===S.sel;}))S.sel=list[0]&&list[0].no;
  S.pk=S.pk||[];S.pk=S.pk.filter(function(n){return D.orders.some(function(o){return o.no===n;});});
  var h=topBar('Orders','Every order, from proforma to shipped',(S.pk.length?'<button class="btn gold" onclick="pdfMulti(this)">'+ic('doc')+'Combined PDF ('+S.pk.length+')</button><button class="btn ghost" onclick="S.pk=[];draw(true)">Clear</button>':'')+'<button class="btn ghost" onclick="openImport(\'basketImport\')">'+ic('up')+'Upload Excel to order</button>'+'<button class="btn gold" onclick="go(\'basket\')">'+ic('plus')+'New order</button>');
- h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(S.ordTab===t[0]?' on':'')+'" onclick="S.ordTab=\''+t[0]+'\';draw()">'+t[1]+' '+D.orders.filter(f[t[0]]).length+'</button>';}).join('')+'</div>';
- h+='<div class="flex"><section class="card" style="flex:3 1 560px;padding:8px 10px;overflow-x:auto"><table class="otable"><thead><tr><th style="width:28px"><input type="checkbox" class="pk" aria-label="Select all orders in this list" title="Select all" onclick="event.stopPropagation();pickAll(this.checked)"'+(list.length&&list.every(function(o){return S.pk.indexOf(o.no)>=0;})?' checked':'')+'></th><th>Order</th><th>Customer</th><th>Metal</th><th>Progress</th><th>Due</th><th>Status</th></tr></thead><tbody>'+list.map(function(o){var p=o.qty?Math.min(100,Math.round(o.shipped/o.qty*100)):0;return '<tr class="click'+(o.no===S.sel?' sel':'')+'" onclick="selOrder(\''+o.no+'\')"><td onclick="event.stopPropagation()"><input type="checkbox" class="pk" aria-label="Select '+esc(o.no)+' for combined PDF" onclick="pick(\''+o.no+'\',this.checked)"'+(S.pk.indexOf(o.no)>=0?' checked':'')+'></td><td style="white-space:nowrap"><b>'+esc(o.no)+'</b><div class="muted">'+dt(o.date)+'</div></td><td>'+esc(o.cust)+'</td><td class="'+(o.metal==='Silver'?'s':'g')+'">'+esc(o.metal)+'</td><td style="min-width:150px"><div class="bar"><i style="width:'+p+'%"></i></div><div class="muted" style="margin-top:4px">'+num(o.shipped)+' / '+num(o.qty)+' pcs</div></td><td>'+dt(o.due)+'</td><td>'+statusChip(o)+'</td></tr>';}).join('')+'</tbody></table>'+(list.length?'':'<p class="muted" style="padding:12px">No orders here.</p>')+'</section>';
+ h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab'+(S.ordTab===t[0]?' on':'')+'" onclick="S.ordTab=\''+t[0]+'\';draw()">'+t[1]+' '+D.orders.filter(f[t[0]]).length+'</button>';}).join('')+'<label class="ordsort">Sort<select class="inp" onchange="S.ordSort=this.value;draw()">'+ORD_SORTS.map(function(x){return '<option value="'+x[0]+'"'+((S.ordSort||'new')===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label></div>';
+ h+='<div class="flex"><section class="card" style="flex:3 1 560px;padding:8px 10px;overflow-x:auto"><table class="otable"><thead><tr><th style="width:28px"><input type="checkbox" class="pk" aria-label="Select all orders in this list" title="Select all" onclick="event.stopPropagation();pickAll(this.checked)"'+(list.length&&list.every(function(o){return S.pk.indexOf(o.no)>=0;})?' checked':'')+'></th>'+ordTh('Order','old','new')+ordTh('Customer','cust')+ordTh('Metal','metal')+ordTh('Progress','prog','progH')+ordTh('Due','due','dueL')+ordTh('Status','status')+'</tr></thead><tbody>'+list.map(function(o){var p=o.qty?Math.min(100,Math.round(o.shipped/o.qty*100)):0;return '<tr class="click'+(o.no===S.sel?' sel':'')+'" onclick="selOrder(\''+o.no+'\')"><td onclick="event.stopPropagation()"><input type="checkbox" class="pk" aria-label="Select '+esc(o.no)+' for combined PDF" onclick="pick(\''+o.no+'\',this.checked)"'+(S.pk.indexOf(o.no)>=0?' checked':'')+'></td><td style="white-space:nowrap"><b>'+esc(o.no)+'</b><div class="muted">'+dt(o.date)+'</div></td><td>'+esc(o.cust)+'</td><td class="'+(o.metal==='Silver'?'s':'g')+'">'+esc(o.metal)+'</td><td style="min-width:150px"><div class="bar"><i style="width:'+p+'%"></i></div><div class="muted" style="margin-top:4px">'+num(o.shipped)+' / '+num(o.qty)+' pcs</div></td><td>'+dt(o.due)+'</td><td>'+statusChip(o)+'</td></tr>';}).join('')+'</tbody></table>'+(list.length?'':'<p class="muted" style="padding:12px">No orders here.</p>')+'</section>';
  var o=D.orders.find(function(x){return x.no===S.sel;});
  if(o){var ls=D.lines.filter(function(l){return l.order===o.no;});
   var hist=D.ships.filter(function(s){return s.shipped&&s.orders.some(function(x){return x.order===o.no;});}).map(function(s){var x=s.orders.find(function(y){return y.order===o.no;});return {date:s.date,no:s.no,pcs:x.pcs,grams:x.grams};});
