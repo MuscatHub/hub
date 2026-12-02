@@ -260,7 +260,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-01-64';
+var APPV='2026-12-02-65';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -306,7 +306,36 @@ function home(){var oo=openOrders(), inprod=oo.filter(function(o){return /produc
  var due=oo.filter(function(o){return o.due;}).sort(function(a,b){return a.due.localeCompare(b.due);}).slice(0,5);
  h+='<section class="card"><div style="display:flex;align-items:center"><h2 class="h2">Due soon</h2><a href="#" onclick="go(\'orders\');return false" style="margin-left:auto;font-size:13px">All orders</a></div>'+due.map(function(o){return '<div class="row" style="cursor:pointer" onclick="S.sel=\''+o.no+'\';go(\'orders\')"><div class="thumb'+(o.metal==='Silver'?' sv':'')+'">'+esc(ini(o.cust))+'</div><div style="flex:1;min-width:0"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(o.no)+' · '+esc(o.cust)+'</div><div class="muted">'+num(o.shipped)+' / '+num(o.qty)+' pcs shipped · '+esc(o.metal)+(o.usta?' · '+esc(o.usta):'')+'</div></div><span class="chip c-prod">Due '+dt(o.due)+'</span></div>';}).join('')+'</section></div>';
  h+='<section class="card" style="flex:1 1 320px"><h2 class="h2">Recent activity</h2>'+D.finance.moves.slice(0,7).map(moveRow).join('')+(D.finance.moves.length>7?'<button class="btn ghost sm" style="margin-top:10px" onclick="S.allMoves=true;go(\'finance\')">See all activity</button>':'')+'</section></div>';
+ h+=qcGuide();
  return h;}
+
+/* ===== QC Guide (info only) — add a model by adding an entry to QC_GUIDE ===== */
+var QC_GUIDE=[
+ {model:'Tennis Bracelet',icon:'◎',note:'2mm / 3mm tennis bracelets · check every piece, not a sample',checks:[
+  {t:'Length',d:'Measure end to end with the clasp closed. It must match the ordered length; reject anything that is off.'},
+  {t:'Burrs & dirt — full length',d:'Go along the whole bracelet from one end to the other, on the top and the bottom side. No sharp burrs, polishing residue or dirt between links and around bezels.'},
+  {t:'Stone sequence',d:'Colours follow the model pattern in the right order, with no repeats or skipped stones. Stone size and colour tone stay even along the bracelet.'},
+  {t:'Clasp',d:'Opens and closes smoothly and clicks firmly. Safety clips lock and hold; no gap when closed.'},
+  {t:'Stone loss',d:'No missing or loose stones. Gently shake the bracelet and check every setting; nothing should move or rattle.'}
+ ]}
+];
+function qcGuide(){
+ var css='<style>.qcg{margin-top:18px;border-radius:18px;padding:20px;background:linear-gradient(135deg,#14161c 0%,#232634 100%);color:#fff;box-shadow:0 10px 30px rgba(20,22,28,.18)}'
+ +'.qcg .qh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qcg .qb{background:#E2B53E;color:#14161c;font-weight:800;border-radius:10px;padding:6px 10px;letter-spacing:.5px}'
+ +'.qcg h2{margin:0;font-size:20px;color:#fff}.qcg .qs{color:#aab0c0;font-size:13px;margin-top:4px}'
+ +'.qcg details{margin-top:14px;background:rgba(255,255,255,.05);border:1px solid rgba(226,181,62,.25);border-radius:14px;overflow:hidden}'
+ +'.qcg summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px}.qcg summary::-webkit-details-marker{display:none}'
+ +'.qcg .qi{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(226,181,62,.15);color:#E2B53E;font-size:18px}'
+ +'.qcg .qm{font-weight:700;font-size:16px}.qcg .qn{color:#aab0c0;font-size:12px}.qcg .qc{margin-left:auto;color:#E2B53E;font-size:12px;font-weight:700}'
+ +'.qcg ol{list-style:none;margin:0;padding:4px 16px 16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}'
+ +'.qcg li{background:rgba(255,255,255,.06);border-radius:12px;padding:12px 14px;display:flex;gap:10px}'
+ +'.qcg .qk{flex:none;width:26px;height:26px;border-radius:8px;background:#E2B53E;color:#14161c;font-weight:800;display:grid;place-items:center;font-size:13px}'
+ +'.qcg .qt{font-weight:700;margin-bottom:3px}.qcg .qd{color:#c9cdd8;font-size:13px;line-height:1.45}</style>';
+ return css+'<section class="qcg"><div class="qh"><span class="qb">QC</span><div><h2>Quality Control Guide</h2><div class="qs">What to check on each model before it ships · '+QC_GUIDE.length+' model'+(QC_GUIDE.length>1?'s':'')+'</div></div></div>'
+ +QC_GUIDE.map(function(g,i){return '<details'+(i===0?' open':'')+'><summary><span class="qi">'+g.icon+'</span><div><div class="qm">'+esc(g.model)+'</div><div class="qn">'+esc(g.note)+'</div></div><span class="qc">'+g.checks.length+' checks</span></summary><ol>'
+  +g.checks.map(function(c,k){return '<li><span class="qk">'+(k+1)+'</span><div><div class="qt">'+esc(c.t)+'</div><div class="qd">'+esc(c.d)+'</div></div></li>';}).join('')+'</ol></details>';}).join('')
+ +'</section>';
+}
 
 /* ===== Quick order: one product straight into a customer order (CO) ===== */
 var QO={};
