@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-02-73';
+var APPV='2026-12-02-74';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -809,7 +809,7 @@ function orderVisual(no,el){var o=D.orders.find(function(x){return x.no===no;});
   g.t1=ovClean(nm);g.t2=ex.length?ovClean(ex.join(' · ')):'';var pr=D.products.find(function(p){return p.sku===l.sku&&p.metal===l.metal;});g.t3=pr&&pr.stones?ovClean(String(pr.stones)).replace(/\bcz\b/gi,'zircon'):'';if(!g.t3&&!l.sku){var sg=nm.split(' · ').map(function(x){return x.trim();}).filter(Boolean);if(sg.length>1)sg=sg.slice(1);sg=sg.filter(function(x){return !/^(rhodium|gold plated|silver|gp|rodaj|yald[ıi]z)\b/i.test(x);});g.t3=ovClean(sg.join(' · '));}[g.t1,g.t2,g.t3].forEach(function(t){if(t&&texts.indexOf(t)<0)texts.push(t);});});
  var TR={};
  post({op:'tr',texts:texts}).then(function(r){TR=(r&&r.tr)||{};}).catch(function(){}).then(function(){return ovLoad(groups);}).then(function(){
-  var T=function(t){return ovUp(TR[t]||t).replace(/PEMBE KUVARS|PINK QUARTZ/g,'NANO PEMBE').replace(/MAV[İI] \(SAF[İI]R\)/g,'SAFİR').replace(/MAV[İI](?! GÖZ)/g,'SAFİR').replace(/\bBLUE\b/g,'SAFİR').replace(/BEYAZ KUVARS|WHITE QUARTZ/g,'MILK').replace(/SU SAF[İI]R[İI]|AKUAMAR[İI]N|AQUAMAR[İI]NE?|\bAKUA\b/g,'AQUA').replace(/ÇEK CUMHUR[İI]YET[İI]|ÇEKYA|Z[İI]RKONY(UM|A)|\bCZ\b/g,'ZİRKON');};
+  var T=function(t){return ovUp(TR[t]||t).replace(/PEMBE KUVARS|PINK QUARTZ/g,'NANO PEMBE').replace(/MAV[İI] \(SAF[İI]R\)/g,'SAFİR').replace(/MAV[İI](?! GÖZ)/g,'SAFİR').replace(/\bBLUE\b/g,'SAFİR').replace(/BEYAZ KUVARS|WHITE QUARTZ/g,'MILK').replace(/SU SAF[İI]R[A-ZİŞĞÜÖÇ]*|AKUAMAR[İI]N|AQUAMAR[İI]NE?|\bAKUA\b/g,'AQUA').replace(/ÇEK CUMHUR[İI]YET[İI]|ÇEKYA|Z[İI]RKONY(UM|A)|\bCZ\b/g,'ZİRKON');};
   var n=groups.length, cols=Math.min(3,Math.max(1,n)), PER=cols*4, NP=Math.ceil(n/PER), W=3000, pad=46, cw=Math.floor((W-pad*(cols+1))/cols), imgH=cw, txtH=Math.round(cw*(groups.some(function(g){return g.t3;})?0.36:0.28)), ch=imgH+txtH;
   var c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 54px Arial';var nlines=onote?ovWrap(x,'NOT: '+T(onote),W-2*pad).slice(0,2):[];
   var szT={},szO=[];ls.forEach(function(l){var z=ovSize(l);if(!z)return;if(!(z in szT)){szT[z]=0;szO.push(z);}szT[z]+=l.ordered;});szO.sort(function(a,b){return (parseFloat(a)||0)-(parseFloat(b)||0);});var szLine=szO.length>1?'BEDEN TOPLAMLARI:   '+szO.map(function(z){return ovUp(z)+' → '+szT[z];}).join('   ·   '):'';
