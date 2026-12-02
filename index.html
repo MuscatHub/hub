@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-03-77';
+var APPV='2026-12-03-78';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -781,13 +781,14 @@ function ovCompact(no,el){var o=D.orders.find(function(x){return x.no===no;}),ls
  var w=window.open('','_blank');if(w)w.document.write('<p style="font-family:Arial;padding:24px">Building the compact visual… this can take up to a minute.</p>');
  el.style.opacity=.5;el.style.pointerEvents='none';
  var map={},groups=[];
- ls.forEach(function(l){var sk=l.sku?String(l.sku).replace(/^(B0)\d(\d\d)/,'$1x$2').replace(/[GSRWY]$/,''):'';var k=String(l.notes||'')+'|'+ovClean(String(l.name||'').replace(/size\s*[\d.,\/]+/i,'')).toLowerCase()+'|'+sk;if(!map[k]){map[k]={all:[],lines:[],q:{},sk:sk};groups.push(map[k]);}var g=map[k];g.all.push(l);var p=ovPlating(l),z=ovSize(l);g.q[p]=g.q[p]||{};g.q[p][z]=(g.q[p][z]||0)+l.ordered;});
- groups.forEach(function(g){var seen={};g.all.forEach(function(l){var p=ovPlating(l);if(!seen[p]){seen[p]=1;g.lines.push(l);}});var l=g.lines[0],pr=D.products.find(function(p){return p.sku===l.sku&&p.metal===l.metal;});g.t3=pr&&pr.stones?ovClean(String(pr.stones)).replace(/\bcz\b/gi,'zircon'):'';g.t2=ovClean(String(l.notes||'').split('\n').map(function(s){return s.trim();}).filter(Boolean).join(' · '));g.t1=ovClean(String(l.name||'').replace(/size\s*[\d.,\/]+/i,'').trim());});
- var onote=String(o.notes||'').trim(),texts=[];if(onote)texts.push(onote);groups.forEach(function(g){[g.t1,g.t2,g.t3].forEach(function(t){if(t&&texts.indexOf(t)<0)texts.push(t);});});
+ var SZR=/\b(beden|size|ölçü|olcu)\s*[\d.,\/]+/gi,PLR=/\b(rhodium|rodaj|rodyum|gold plated|yald[ıi]z|altın kaplama)\b/gi,nk=function(t){return ovClean(String(t||'')).replace(SZR,'').replace(PLR,'').replace(/[\s·()\/]+/g,' ').trim().toLowerCase();},exl=function(l){var nm=String(l.name||'').trim();return String(l.notes||'').split('\n').map(function(s){return s.trim();}).filter(function(s){return s&&s!==nm&&!/^Taşlı \(/.test(s)&&!/^(beden|size|ölçü)\s*[\d.,\/]+$/i.test(s);});};
+ ls.forEach(function(l){var sk=l.sku?String(l.sku).replace(/^(B0)\d(\d\d)/,'$1x$2').replace(/[GSRWY]$/,''):'';var k=nk(l.name)+'|'+nk(exl(l).join(' '))+'|'+sk;if(!map[k]){map[k]={all:[],lines:[],q:{},sk:sk};groups.push(map[k]);}var g=map[k];g.all.push(l);var p=ovPlating(l),z=ovSize(l);g.q[p]=g.q[p]||{};g.q[p][z]=(g.q[p][z]||0)+l.ordered;});
+ groups.forEach(function(g){var seen={};g.all.forEach(function(l){var p=ovPlating(l);if(!seen[p]){seen[p]=1;g.lines.push(l);}});var l=g.lines[0],pr=D.products.find(function(p){return p.sku===l.sku&&p.metal===l.metal;});g.t3=pr&&pr.stones?ovClean(String(pr.stones)).replace(/\bcz\b/gi,'zircon'):'';g.t2=ovClean(exl(l).join(' · ').replace(SZR,''));var nm=ovClean(String(l.name||'').replace(SZR,'').replace(PLR,'')),sg=nm.split(' · ').map(function(x){return x.trim();}).filter(Boolean);g.t1=nm;g.t0=l.sku?'':(sg[0]||'');if(!g.t3&&!l.sku&&sg.length>1)g.t3=ovClean(sg.slice(1).join(' · '));});
+ var onote=String(o.notes||'').trim(),texts=[];if(onote)texts.push(onote);groups.forEach(function(g){[g.t0,g.t1,g.t2,g.t3].forEach(function(t){if(t&&texts.indexOf(t)<0)texts.push(t);});});
  var TR={},T;
  post({op:'tr',texts:texts}).then(function(r){TR=(r&&r.tr)||{};}).catch(function(){}).then(function(){var m=orderVisual.toString().match(/var T=function\(t\)\{[\s\S]*?\};\n/);T=m?(new Function('TR','ovUp','return '+m[0].replace(/^var T=/,'').replace(/;\n$/,'')))(TR,ovUp):function(t){return ovUp(TR[t]||t);};return ovLoad(groups);}).then(function(){
   var szAll=[];ls.forEach(function(l){var z=ovSize(l);if(szAll.indexOf(z)<0)szAll.push(z);});szAll.sort(function(a,b){return (parseFloat(a)||0)-(parseFloat(b)||0);});
-  var W=3000,pad=46,cols=2,cw=Math.floor((W-pad*3)/2),ch=440,imgW=Math.round(cw*0.5),PER=10,NP=Math.ceil(groups.length/PER);
+  var W=3000,pad=46,cols=2,cw=Math.floor((W-pad*3)/2),ch=440,imgW=Math.round(cw*0.5),PER=12,NP=Math.ceil(groups.length/PER);
   var c=document.createElement('canvas'),x=c.getContext('2d');x.font='bold 54px Arial';var nlines=onote?ovWrap(x,'NOT: '+T(onote),W-2*pad).slice(0,2):[];
   var szT={};ls.forEach(function(l){var z=ovSize(l);szT[z]=(szT[z]||0)+l.ordered;});var szLine=szAll.length>1?'BEDEN TOPLAMLARI:   '+szAll.map(function(z){return ovUp(z)+' → '+szT[z];}).join('   ·   '):'';
   var head=300+(szLine?80:0)+nlines.length*70,tot=ls.reduce(function(a,l){return a+l.ordered;},0),pages=[];for(var p=0;p<NP;p++)pages.push(groups.slice(p*PER,p*PER+PER));
@@ -806,8 +807,8 @@ function ovCompact(no,el){var o=D.orders.find(function(x){return x.no===no;}),ls
      if(q>0){x.strokeStyle='#E5E7EB';x.lineWidth=3;x.beginPath();x.moveTo(bx,Y+20);x.lineTo(bx,Y+ch-20);x.stroke();}});
     x.strokeStyle='#E5E7EB';x.lineWidth=3;x.beginPath();x.moveTo(X+imgW,Y+20);x.lineTo(X+imgW,Y+ch-20);x.stroke();
     var RX=X+imgW+30,RW=cw-imgW-56,ty=Y+28,stone=g.t3?T(g.t3):(g.t2?T(g.t2).replace(/^\s*(TAŞLAR|TAŞ|STONES?)\s*:\s*/i,''):T(g.t1));
-    x.fillStyle='#B45309';x.font='bold 46px Arial';var sl=ovWrap(x,(g.t3||g.t2?'TAŞ: ':'')+stone.replace(/\bCZ\b/g,'ZİRKON'),RW).slice(0,3);sl.forEach(function(s,j){x.fillText(s,RX,ty+j*54);});ty+=sl.length*54+8;
-    x.fillStyle='#6B7280';x.font='bold 36px Arial';x.fillText([g.sk,ovMM(g.lines[0],o)].filter(Boolean).join('  ·  '),RX,ty);ty+=56;
+    x.fillStyle='#B45309';var stx=(g.t3||g.t2?'TAŞ: ':'')+stone.replace(/\bCZ\b/g,'ZİRKON'),sf=46;x.font='bold 46px Arial';if(ovWrap(x,stx,RW).length>2){sf=38;x.font='bold 38px Arial';}var lh=Math.round(sf*1.17),sl=ovWrap(x,stx,RW).slice(0,3);sl.forEach(function(s,j){x.fillText(s,RX,ty+j*lh);});ty+=sl.length*lh+8;
+    x.fillStyle='#6B7280';x.font='bold 36px Arial';var g0=g.t0?T(g.t0):'';x.fillText([g.sk,g0,/\bMM\b/.test(g0)?'':ovMM(g.lines[0],o)].filter(Boolean).join('  ·  '),RX,ty);ty+=56;
     var pls=Object.keys(g.q).sort(function(a,b){return a==='Yaldız'?-1:b==='Yaldız'?1:0;}),colW=RW/(szAll.length+2.7),c0=colW*1.7,rh=62;
     x.fillStyle='#F3F4F6';x.fillRect(RX,ty,RW,rh);x.fillStyle='#374151';x.font='bold 36px Arial';x.textAlign='center';x.fillText('BEDEN',RX+c0/2,ty+14);szAll.map(ovUp).concat(['TOP']).forEach(function(s,j){x.fillText(s,RX+c0+colW*j+colW/2,ty+14);});
     pls.forEach(function(p,pi2){var yy=ty+rh*(pi2+1),gold=p==='Yaldız',lab=gold?'Y':p==='Rodaj'?'R':ovUp(p);x.fillStyle=gold?'#FEF3C7':'#F9FAFB';x.fillRect(RX,yy,RW,rh);x.fillStyle=gold?'#A07A10':'#374151';x.font='bold '+(lab.length>2?28:40)+'px Arial';x.fillText(lab,RX+c0/2,yy+12);
