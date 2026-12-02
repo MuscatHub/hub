@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-02-70';
+var APPV='2026-12-02-71';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -806,7 +806,7 @@ function orderVisual(no,el){var o=D.orders.find(function(x){return x.no===no;});
  var map={},groups=[];ls.forEach(function(l){var k=ovKey(l);if(!map[k]){map[k]={lines:[],v:{}};groups.push(map[k]);}var g=map[k];g.lines.push(l);var p=ovPlating(l);g.v[p]=(g.v[p]||0)+l.ordered;});
  var onote=String(o.notes||'').trim(), texts=[];if(onote)texts.push(onote);
  groups.forEach(function(g){var l=g.lines[0],nm=String(l.name||'').trim(),ex=String(l.notes||'').split('\n').map(function(s){return s.trim();}).filter(function(s){return s&&s!==nm&&!/^Taşlı \(/.test(s)&&onote.indexOf(ovClean(s))<0;});
-  g.t1=ovClean(nm);g.t2=ex.length?ovClean(ex.join(' · ')):'';var pr=D.products.find(function(p){return p.sku===l.sku&&p.metal===l.metal;});g.t3=pr&&pr.stones?ovClean(String(pr.stones)).replace(/\bcz\b/gi,'zircon'):'';[g.t1,g.t2,g.t3].forEach(function(t){if(t&&texts.indexOf(t)<0)texts.push(t);});});
+  g.t1=ovClean(nm);g.t2=ex.length?ovClean(ex.join(' · ')):'';var pr=D.products.find(function(p){return p.sku===l.sku&&p.metal===l.metal;});g.t3=pr&&pr.stones?ovClean(String(pr.stones)).replace(/\bcz\b/gi,'zircon'):'';if(!g.t3&&!l.sku){var sg=nm.split(' · ').map(function(x){return x.trim();}).filter(Boolean);if(sg.length>1)sg=sg.slice(1);sg=sg.filter(function(x){return !/^(rhodium|gold plated|silver|gp|rodaj|yald[ıi]z)\b/i.test(x);});g.t3=ovClean(sg.join(' · '));}[g.t1,g.t2,g.t3].forEach(function(t){if(t&&texts.indexOf(t)<0)texts.push(t);});});
  var TR={};
  post({op:'tr',texts:texts}).then(function(r){TR=(r&&r.tr)||{};}).catch(function(){}).then(function(){return ovLoad(groups);}).then(function(){
   var T=function(t){return ovUp(TR[t]||t).replace(/PEMBE KUVARS|PINK QUARTZ/g,'NANO PEMBE').replace(/MAV[İI] \(SAF[İI]R\)/g,'SAFİR').replace(/MAV[İI](?! GÖZ)/g,'SAFİR').replace(/\bBLUE\b/g,'SAFİR').replace(/BEYAZ KUVARS|WHITE QUARTZ/g,'MILK').replace(/ÇEK CUMHUR[İI]YET[İI]|ÇEKYA|Z[İI]RKONY(UM|A)|\bCZ\b/g,'ZİRKON');};
