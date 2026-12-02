@@ -260,7 +260,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-02-65';
+var APPV='2026-12-02-66';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -312,7 +312,7 @@ function home(){var oo=openOrders(), inprod=oo.filter(function(o){return /produc
 /* ===== QC Guide (info only) — add a model by adding an entry to QC_GUIDE ===== */
 var QC_GUIDE=[
  {model:'Tennis Bracelet',icon:'◎',note:'2mm / 3mm tennis bracelets · check every piece, not a sample',checks:[
-  {t:'Length',d:'Measure end to end with the clasp closed. It must match the ordered length; reject anything that is off.'},
+  {t:'Length',d:'Open the clasp, lay the bracelet flat and measure end to end. It must match the ordered length; reject anything that is off.'},
   {t:'Burrs & dirt — full length',d:'Go along the whole bracelet from one end to the other, on the top and the bottom side. No sharp burrs, polishing residue or dirt between links and around bezels.'},
   {t:'Stone sequence',d:'Colours follow the model pattern in the right order, with no repeats or skipped stones. Stone size and colour tone stay even along the bracelet.'},
   {t:'Clasp',d:'Opens and closes smoothly and clicks firmly. Safety clips lock and hold; no gap when closed.'},
