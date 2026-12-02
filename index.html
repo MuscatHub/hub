@@ -260,7 +260,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-02-67';
+var APPV='2026-12-02-68';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -327,7 +327,8 @@ var QC_GUIDE=[
   {t:'Finish & stamp',d:'Even plating colour (rhodium / gold), no stains, scratches or dull spots. The metal stamp (925 / 14K) is present and readable.'}
  ]}
 ];
-function qcGuide(){
+var QC_OPEN=null;function qcT(i,o){if(!QC_OPEN)QC_OPEN={0:true};QC_OPEN[i]=o;}
+function qcGuide(){if(!QC_OPEN)QC_OPEN={0:true};
  var css='<style>.qcg{margin-top:18px;border-radius:18px;padding:20px;background:linear-gradient(135deg,#14161c 0%,#232634 100%);color:#fff;box-shadow:0 10px 30px rgba(20,22,28,.18)}'
  +'.qcg .qh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qcg .qb{background:#E2B53E;color:#14161c;font-weight:800;border-radius:10px;padding:6px 10px;letter-spacing:.5px}'
  +'.qcg h2{margin:0;font-size:20px;color:#fff}.qcg .qs{color:#aab0c0;font-size:13px;margin-top:4px}'
@@ -340,7 +341,7 @@ function qcGuide(){
  +'.qcg .qk{flex:none;width:26px;height:26px;border-radius:8px;background:#E2B53E;color:#14161c;font-weight:800;display:grid;place-items:center;font-size:13px}'
  +'.qcg .qt{font-weight:700;margin-bottom:3px}.qcg .qd{color:#c9cdd8;font-size:13px;line-height:1.45}</style>';
  return css+'<section class="qcg"><div class="qh"><span class="qb">QC</span><div><h2>Quality Control Guide</h2><div class="qs">What to check on each model before it ships · '+QC_GUIDE.length+' model'+(QC_GUIDE.length>1?'s':'')+'</div></div></div>'
- +QC_GUIDE.map(function(g,i){return '<details'+(i===0?' open':'')+'><summary><span class="qi">'+g.icon+'</span><div><div class="qm">'+esc(g.model)+'</div><div class="qn">'+esc(g.note)+'</div></div><span class="qc">'+g.checks.length+' checks</span></summary><ol>'
+ +QC_GUIDE.map(function(g,i){return '<details ontoggle="qcT('+i+',this.open)"'+(QC_OPEN[i]?' open':'')+'><summary><span class="qi">'+g.icon+'</span><div><div class="qm">'+esc(g.model)+'</div><div class="qn">'+esc(g.note)+'</div></div><span class="qc">'+g.checks.length+' checks</span></summary><ol>'
   +g.checks.map(function(c,k){return '<li><span class="qk">'+(k+1)+'</span><div><div class="qt">'+esc(c.t)+'</div><div class="qd">'+esc(c.d)+'</div></div></li>';}).join('')+'</ol></details>';}).join('')
  +'</section>';
 }
