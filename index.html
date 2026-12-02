@@ -260,7 +260,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-02-66';
+var APPV='2026-12-02-67';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV||sessionStorage.getItem('appv_try')===m[1])return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]);location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -317,6 +317,14 @@ var QC_GUIDE=[
   {t:'Stone sequence',d:'Colours follow the model pattern in the right order, with no repeats or skipped stones. Stone size and colour tone stay even along the bracelet.'},
   {t:'Clasp',d:'Opens and closes smoothly and clicks firmly. Safety clips lock and hold; no gap when closed.'},
   {t:'Stone loss',d:'No missing or loose stones. Gently shake the bracelet and check every setting; nothing should move or rattle.'}
+ ]},
+ {model:'Rings',icon:'◯',note:'All rings · check every piece, not a sample',checks:[
+  {t:'Ring size',d:'Measure on the ring mandrel. It must match the ordered size exactly.'},
+  {t:'Motif size',d:'Measure the motif (star, hamsa, eye…) and compare with the model sample. Same size on every piece of the model.'},
+  {t:'Burrs & dirt — inside and outside',d:'Run a finger around the inside of the band: smooth and comfortable, no sharp edges. Check the outside, the sides and under the motif for burrs, polishing residue or dirt.'},
+  {t:'Stone loss & stone count',d:'Count the stones against the model. None missing or loose; tap gently and check every setting.'},
+  {t:'Shape & symmetry',d:'The band is round, not bent or oval. The motif sits straight, centred and level on the band.'},
+  {t:'Finish & stamp',d:'Even plating colour (rhodium / gold), no stains, scratches or dull spots. The metal stamp (925 / 14K) is present and readable.'}
  ]}
 ];
 function qcGuide(){
