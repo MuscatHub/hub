@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-03-78';
+var APPV='2026-12-07-79';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -1121,9 +1121,18 @@ function openMoveEdit(i){var m=D.finance.moves[i];if(!m||!m.id)return;var v=func
   +'<label class="fld">Replace photo<input class="inp" style="padding-top:8px" type="file" id="me_ph" accept="image/*,application/pdf"></label>'
   +'<label class="fld" style="grid-column:1/-1">Note<input class="inp" id="me_n" value="'+esc(m.not||'')+'"></label></div>'
   +'<p class="muted" style="margin-top:10px">Changes the saved row in Usta Hareketleri. Empty a box to clear it. Balances refresh in about a minute.</p>';
- h+='<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="openMove('+i+')">Cancel</button><button class="btn gold" id="me_save" onclick="saveMoveEdit('+i+')">Save changes</button></div>';
+ h+='<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" style="margin-right:auto;color:#B42318;border-color:#F4C7C3" onclick="delMoveAsk('+i+')">Delete</button><button class="btn ghost" onclick="openMove('+i+')">Cancel</button><button class="btn gold" id="me_save" onclick="saveMoveEdit('+i+')">Save changes</button></div>';
  modal(h);meShow();}
 function meShow(){var pay=fv('me_t')==='Payment';[].forEach.call(document.querySelectorAll('.me-pay'),function(e){e.style.display=pay?'':'none';});}
+function delMoveAsk(i){var m=D.finance.moves[i];if(!m||!m.id)return;
+ var h=mhead('Delete activity?',esc(m.usta)+' · '+esc(m.kind)+' · '+esc(m.id));
+ h+='<div class="row" style="cursor:default"><div style="flex:1;min-width:0"><div style="font-weight:600">'+dt(m.date)+' · '+esc(m.desc||'—')+'</div></div></div>'
+  +'<p class="muted" style="margin-top:10px">This removes the row from Usta Hareketleri. It cannot be undone. Balances refresh in about a minute.</p>'
+  +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px"><button class="btn ghost" onclick="openMoveEdit('+i+')">Cancel</button><button class="btn" id="me_del" style="background:#B42318;color:#fff;border-color:#B42318" onclick="delMove('+i+')">Delete activity</button></div>';
+ modal(h);}
+function delMove(i){var m=D.finance.moves[i];if(!m||!m.id)return;busyBtn('me_del','Deleting…');
+ post({op:'finDelete',id:m.id}).then(function(){closeModal();toast('Activity deleted · balances refresh in about a minute');load();})
+ .catch(function(e){var b=document.getElementById('me_del');if(b){b.disabled=false;b.style.opacity=1;b.textContent='Delete activity';}toast('Not deleted: '+(e.message||e));});}
 function saveMoveEdit(i){var m=D.finance.moves[i];if(!m)return;if(!fv('me_d')){toast('Choose the date');return;}
  var t=fv('me_t');busyBtn('me_save','Saving…');
  readFile(document.getElementById('me_ph')).then(function(photo){return post({op:'finEdit',id:m.id,photo:photo,fields:{islem:t,tarih:fv('me_d'),usta:fv('me_u'),aciklama:fv('me_a'),method:t==='Payment'?fv('me_pm'):'',payAmount:t==='Payment'?fv('me_pa'):'',gramPrice:fv('me_gp'),adet:fv('me_q'),urunGram:fv('me_ug'),altinUrunGram:fv('me_ag'),iscilik:fv('me_l'),gumus:fv('me_s'),has:fv('me_h'),diger:fv('me_o'),odenen:fv('me_c'),not:fv('me_n')}});})
