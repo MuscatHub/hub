@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-07-81';
+var APPV='2026-12-07-82';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -743,12 +743,12 @@ function saveProd(orderNo){var ls=D.lines.filter(function(l){return l.order===or
 function openSetting(id){var l=D.lines.find(function(x){return x.id===id;});if(!l)return;
  var h=mhead('Setting · '+esc(l.sku||'Product'),esc(l.order+' · '+num(l.ordered)+' pcs · '+l.name));
  h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><label class="fld">Stone count / pc<input class="inp" type="number" min="0" step="1" id="s_cnt" value="'+(l.stoneCount||'')+'" oninput="setPrev()"></label><label class="fld">Carat / pc<input class="inp" type="number" min="0" step="0.001" id="s_ct" value="'+(l.carat||'')+'" oninput="setPrev()"></label><label class="fld">Stone $ / ct<input class="inp" type="number" min="0" step="0.01" id="s_pct" value="'+(l.stonePerCt||'')+'" oninput="setPrev()"></label></div>'
-  +'<div style="margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-weight:700;font-size:14px">Extra stones <span class="muted" style="font-weight:500">· 2nd, 3rd … stone bought from another supplier</span></div><button class="btn ghost sm" style="margin-left:auto" onclick="exAdd()">+ Add stone</button></div>'
+  +'<div style="margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="font-weight:700;font-size:14px">Extra stones <span class="muted" style="font-weight:500">· 2nd, 3rd … stone · setting is always owed to Nuran, the stone cost to the supplier you choose</span></div><button class="btn ghost sm" style="margin-left:auto" onclick="exAdd()">+ Add stone</button></div>'
   +'<div id="ex_wrap">'+(l.extraStones||[]).map(exRowHtml).join('')+'</div>'
   +'<div id="s_prev" class="tile" style="margin-top:14px"></div>';
  h+='<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn ghost" onclick="closeModal();setStage(\''+id+'\',4)">Move without stone info</button><button class="btn gold" id="s_save" onclick="saveSetting(\''+id+'\')">Save and move to Setting</button></div>';
  modal(h);setPrev();}
-var STONE_SRC=['Nuran','3A','Enes'];
+var STONE_SRC=['Nuran','3A Taşçı','Enes'];
 function exRowHtml(x){x=x||{};var opts=STONE_SRC.concat(x.src&&STONE_SRC.indexOf(x.src)<0?[x.src]:[]);
  return '<div class="ex-row" style="display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:10px;align-items:end;margin-top:8px"><label class="fld">Supplier<select class="inp ex-src" onchange="setPrev()"><option value="">Choose…</option>'+opts.map(function(o){return '<option'+(o===x.src?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select></label><label class="fld">Stone count / pc<input class="inp ex-cnt" type="number" min="0" step="1" value="'+(x.cnt||'')+'" oninput="setPrev()"></label><label class="fld">Carat / pc<input class="inp ex-ct" type="number" min="0" step="0.001" value="'+(x.ct||'')+'" oninput="setPrev()"></label><label class="fld">Stone $ / ct<input class="inp ex-pct" type="number" min="0" step="0.01" value="'+(x.pct||'')+'" oninput="setPrev()"></label><button class="btn ghost sm" style="margin-bottom:4px" aria-label="Remove stone" onclick="this.parentNode.remove();setPrev()">✕</button></div>';}
 function exAdd(){var w=document.getElementById('ex_wrap');if(w){w.insertAdjacentHTML('beforeend',exRowHtml({}));setPrev();}}
