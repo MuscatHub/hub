@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-10-89';
+var APPV='2026-12-10-90';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -639,9 +639,13 @@ function prefPhoto(){if(!D||!D.products)return;var up={};D.products.forEach(func
 /* Drive photos (customer photos, catalog photos without a web link) come through the script as data URLs */
 var IMGC={};
 function applyImgs(){if(!D)return 0;var n=0;D.lines.concat(D.products,D.basket||[]).forEach(function(x){if(!x.img&&x.photo&&IMGC[x.photo]){x.img=IMGC[x.photo];n++;}else if(!x.img&&x.web&&IMGC[x.photo]===''){x.img=x.web;n++;}});return n;}
-function fillImgs(){if(!D)return;if(applyImgs())draw(true);var need=[];D.lines.concat(D.products,D.basket||[]).forEach(function(x){if(!x.img&&x.photo&&IMGC[x.photo]===undefined&&need.indexOf(x.photo)<0)need.push(x.photo);});
+var IMGP=null,IMGCN='hubimg-v1';
+function imgCacheLoad(){if(IMGP)return IMGP;IMGP=(window.caches?caches.open(IMGCN).then(function(c){return c.keys().then(function(ks){return Promise.all(ks.map(function(rq){return c.match(rq).then(function(r){return r?r.text():null;}).then(function(t){var k=new URL(rq.url).searchParams.get('p');if(k&&t!==null&&IMGC[k]===undefined)IMGC[k]=t;});}));});}):Promise.resolve()).catch(function(){});return IMGP;}
+function imgCacheSave(k,v){if(!window.caches||typeof v!=='string')return;caches.open(IMGCN).then(function(c){return c.put(location.pathname+'__img?p='+encodeURIComponent(k),new Response(v));}).catch(function(){});}
+function fillImgs(){if(!D)return;imgCacheLoad().then(fillImgs2);}
+function fillImgs2(){if(!D)return;if(applyImgs())draw(true);var need=[];D.lines.concat(D.products,D.basket||[]).forEach(function(x){if(!x.img&&x.photo&&IMGC[x.photo]===undefined&&need.indexOf(x.photo)<0)need.push(x.photo);});
  for(var i=0,ch=[];i<need.length;i+=30)ch.push(need.slice(i,i+30));
- ch.reduce(function(pr,c){return pr.then(function(){return post({op:'img',paths:c}).then(function(r){c.forEach(function(k){IMGC[k]=(r&&r.imgs||{})[k]||'';});if(applyImgs()){draw(true);if(document.getElementById('qo_res')&&!QO.pick)qoSku();}}).catch(function(){});});},Promise.resolve());}
+ ch.reduce(function(pr,c){return pr.then(function(){return post({op:'img',paths:c}).then(function(r){c.forEach(function(k){IMGC[k]=(r&&r.imgs||{})[k]||'';imgCacheSave(k,IMGC[k]);});if(applyImgs()){draw(true);if(document.getElementById('qo_res')&&!QO.pick)qoSku();}}).catch(function(){});});},Promise.resolve());}
 function fail(msg){if(D){setSync('Could not refresh. Showing data from '+D.at+'.');return;}document.getElementById('main').innerHTML='<div class="card"><h2 class="h2">Could not load data</h2><p class="muted">'+esc(msg)+'</p><button class="btn" onclick="load()">Try again</button></div>';}
 function setSync(t){var s=document.getElementById('sync');if(!s){s=document.createElement('div');s.id='sync';s.setAttribute('role','status');s.style.cssText='position:fixed;right:16px;bottom:16px;background:#14161C;color:#fff;font-size:13px;padding:10px 14px;border-radius:12px;z-index:9;display:none';document.body.appendChild(s);}s.textContent=t;s.style.display=t?'block':'none';}
 function post(body,done){if(D&&D.role==='view'&&!/^(img|pdf|quickOrder)$/.test(body.op))return Promise.reject(new Error('View-only access: you can look but not change data'));body.key=store('hubKey');var ac=window.AbortController?new AbortController():null,tm=ac?setTimeout(function(){ac.abort();},100000):0;return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(j){clearTimeout(tm);if(!j.ok)throw new Error(j.error);return j.result;},function(e){clearTimeout(tm);throw (e&&e.name==='AbortError')?new Error('the server did not answer in time. Refresh and check, then try again'):e;});}
