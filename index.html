@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-07-82';
+var APPV='2026-12-10-83';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -461,13 +461,12 @@ function steps(n,l){var busy=l&&S.busy[l.id], locked=!l, silver=l&&l.metal==='Si
  var ou=l&&(D.orders.find(function(o){return o.no===l.order;})||{}).usta;
  if(k>1&&!cur&&l&&!ou){can=false;tip='Choose the supplier (usta) first';}
  else if(k===6&&!cur&&!silver&&n<4){can=false;tip='Setting comes before Ready';}
- else if(k===6&&!cur&&!silver&&l&&!qcPassed(l)){if(n>=5){tip='QC checklist first';act='openQC(\''+l.id+'\')';}else{can=false;tip='QC checklist comes before Ready';}}
  else if(k===4&&silver){can=false;tip='No setting step for silver';}
  else if(k===4&&!cur){tip='Setting · enter stone info';act='openSetting(\''+l.id+'\')';}
  if(can&&!act)act='setStage(\''+l.id+'\','+to+')';
  var st='background:'+(done?'#E2B53E':cur?'#14161C':'#fff')+';color:'+(done?'#14161C':cur?'#E2B53E':'#9AA0AE')+';border:'+(done||cur?'0':'1px solid #E1E3EA');
  var svg='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+s.d+'"/></svg>';
- var qcx=(k===5&&l&&!silver)?qcStep(l,n):'';return (can?'<button class="step stepb" title="'+tip+'" aria-label="'+esc(l.sku)+': '+tip+'" style="'+st+'" onclick="'+act+'">'+svg+'</button>':'<span class="step" title="'+tip+'" style="'+st+';opacity:.55">'+svg+'</span>')+qcx;}).join('')+'</div>';}
+ var qcx='';return (can?'<button class="step stepb" title="'+tip+'" aria-label="'+esc(l.sku)+': '+tip+'" style="'+st+'" onclick="'+act+'">'+svg+'</button>':'<span class="step" title="'+tip+'" style="'+st+';opacity:.55">'+svg+'</span>')+qcx;}).join('')+'</div>';}
 function stChip(n){var c=['c-pro','c-pro','c-open','c-open','c-prod','c-part','c-ship'][n]||'c-pro';return '<span class="chip '+c+'">'+(n?STAGES[n-1].n:'Not started')+'</span>';}
 function lineRow(l,o){return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEF0F4">'+thumb(l.img,l.metal,l.sku,44)+'<div style="flex:1 1 240px;min-width:0"><b>'+esc(l.sku||'No SKU')+'</b><div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc([o?o.no+' · '+o.cust:'',num(l.ordered)+' pcs',l.shipped?num(l.shipped)+' shipped':'',l.name,l.gram?num(l.gram,2)+' g/pc':''].filter(Boolean).join(' · '))+'</div></div>'+stChip(stageOf(l))+steps(stageOf(l),l)+(o&&!o.closed?(stageOf(l)===6?'<button class="btn ghost sm" onclick="openProd(\''+o.no+'\',\''+l.id+'\')">Entry</button>':'<button class="btn ghost sm" disabled style="opacity:.45;cursor:not-allowed" title="Mark Ready first">Entry</button>'):'')+'</div>';}
 /* ===== QC checklist (gold only): after Polish & Laser, before Ready ===== */
