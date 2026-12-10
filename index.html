@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-10-87';
+var APPV='2026-12-10-88';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -1087,7 +1087,8 @@ function openFin(type){var d=new Date().toISOString().slice(0,10);
   +'<label class="fld fn-ag">Gold product grams<input class="inp" type="number" step="0.01" id="fn_ag" oninput="finCalc()"></label>'
   +'<label class="fld fn-lab">Labor $<input class="inp" type="number" step="0.01" id="fn_l"></label>'
   +'<label class="fld fn-sg">Silver g<input class="inp" type="number" step="0.01" id="fn_s"></label>'
-  +'<label class="fld fn-has">Fine gold g<input class="inp" type="number" step="0.001" id="fn_h"></label>'
+  +'<label class="fld fn-scl">Scale grams (fine gold ÷ 0.995)<input class="inp" type="number" step="0.001" id="fn_sc" readonly tabindex="-1" style="background:var(--bg2,#f4f4f1)"></label>'
+  +'<label class="fld fn-has">Fine gold g<input class="inp" type="number" step="0.001" id="fn_h" oninput="finScale()"></label>'
   +'<label class="fld fn-oth"><span id="fn_o_l">Other $</span><input class="inp" type="number" step="0.01" id="fn_o"></label>'
   +'<label class="fld fn-pesin" style="justify-content:flex-end"><span class="seg"><label><input type="checkbox" id="fn_p">Paid now (cash)</label></span></label>'
   +'<label class="fld" style="grid-column:span 2">Note<input class="inp" id="fn_n"></label>'
@@ -1099,7 +1100,7 @@ function finShow(){var t=fv('fn_t'), pm=fv('fn_pm'), show=function(cls,on){[].fo
  var cash=t==='Cash In', pay=t==='Payment', pur=t==='Purchase', free=!cash&&!pay&&!pur;
  show('fn-u',!cash);show('fn-pay',pay);show('fn-amt',pay&&/in \$/.test(pm));show('fn-gp',pay&&(pm==='Silver in $'||pm==='Fine gold in $'));show('fn-split',pay&&pm==='Silver in $');
  show('fn-g',pur||free||(pay&&pm==='Silver (grams)'));show('fn-ag',pur||free||(pay&&(pm==='Fine gold (grams)'||pm==='Fine gold in $')));
- show('fn-lab',pur||free||(pay&&(pm==='Labor in $'||pm==='Silver in $')));show('fn-sg',pur||free||(pay&&/Silver/.test(pm)));show('fn-has',pur||free||(pay&&/Fine gold/.test(pm)));
+ show('fn-lab',pur||free||(pay&&(pm==='Labor in $'||pm==='Silver in $')));show('fn-sg',pur||free||(pay&&/Silver/.test(pm)));show('fn-has',pur||free||(pay&&/Fine gold/.test(pm)));show('fn-scl',pay&&/Fine gold/.test(pm));
  show('fn-oth',cash||pur||free||(pay&&(pm==='Other in $'||pm==='Wage in $'||!pm)));show('fn-pesin',pur);
  var ol=document.getElementById('fn_o_l');if(ol)ol.textContent=cash?'Amount $':(pm==='Wage in $'?'Wage $':'Other $');
  var gp=document.getElementById('fn_gp');if(gp&&!gp.value){if(pm==='Silver in $')gp.value=D.finance.silverPrice||D.prices.silver;if(pm==='Fine gold in $')gp.value=D.finance.goldPrice||'';}
@@ -1113,7 +1114,9 @@ function finCalc(){var t=fv('fn_t'), pm=fv('fn_pm'), u=(D.ustas||[]).find(functi
   if(pm==='Silver in $'){var sp=document.getElementById('fn_sp').checked;set('fn_l',pa&&sp?r2(pa/2):'');set('fn_s',pa&&gp?r2((sp?pa/2:pa)/gp):'');}
   if(pm==='Fine gold in $'){var has=pa&&gp?pa/gp:0;set('fn_h',has?Math.round(has*1000)/1000:'');set('fn_ag',has?r2(has/hk):'');}
   if(pm==='Silver (grams)')set('fn_s',ug?r2(ug*gk):'');
-  if(pm==='Fine gold (grams)')set('fn_h',ag?Math.round(ag*hk*1000)/1000:'');}}
+  if(pm==='Fine gold (grams)')set('fn_h',ag?Math.round(ag*hk*1000)/1000:'');}
+ finScale();}
+function finScale(){var e=document.getElementById('fn_sc');if(!e)return;var h=Number(fv('fn_h')||0);e.value=h>0?Math.round(h/0.995*1000)/1000:'';}
 function saveFin(){var t=fv('fn_t');if(t!=='Cash In'&&!fv('fn_u')){toast('Choose the supplier');return;}if(t==='Payment'&&!fv('fn_pm')){toast('Choose the payment method');return;}
  var vis=function(id){var e=document.getElementById(id);return e&&e.closest('label').style.display!=='none'?fv(id):'';};
  busyBtn('fn_save','Saving…');
