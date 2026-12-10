@@ -261,7 +261,7 @@ body.ro .stepb{pointer-events:none}
 <main class="main" id="main"><div class="loading"><div class="spin"></div>Loading Muscat Hub…</div></main>
 </div>
 <script>
-var APPV='2026-12-10-86';
+var APPV='2026-12-10-87';
 function checkVer(){try{fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(!m||m[1]===APPV)return;var tr=(sessionStorage.getItem('appv_try')||'').split('|'),n=tr[0]===m[1]?Number(tr[1]||1):0;if(n>=3)return;if(document.querySelector('.modal')){window._verWait=m[1];return;}sessionStorage.setItem('appv_try',m[1]+'|'+(n+1));location.replace(location.pathname+'?v='+encodeURIComponent(m[1])+'&t='+Date.now()+location.hash);}).catch(function(){});}catch(e){}}
 checkVer();setInterval(checkVer,120000);if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checkVer();});window.addEventListener('focus',checkVer);
 var D=null, S={busy:{},page:'home', ordTab:'open', sel:null, prodTab:'all', prodQ:'', catTab:'all', q:'', open:{}};
@@ -528,7 +528,7 @@ function saveQC(res){var l=D.lines.find(function(x){return x.id===S.qc.id;});if(
 function prod(){var oo=openOrders().filter(function(o){return !/Proforma/.test(o.status)||D.lines.some(function(l){return l.order===o.no&&l.stage>0;});});
  var list=oo.filter(function(o){return (S.prodTab==='all'||o.metal===S.prodTab)&&match(o.no+' '+o.cust+' '+o.usta+' '+D.lines.filter(function(l){return l.order===o.no;}).map(function(l){return l.sku;}).join(' '));}).sort(function(a,b){return (a.due||'9').localeCompare(b.due||'9');});
  var h=topBar('Production','Open orders · stage of every product','<button class="btn ghost" onclick="pdfBtn(this,\'production\',\'\')">'+ic('doc')+'Production PDF</button>');
- h+='<div class="tabs">'+[['all','All'],['Silver','Silver'],['Gold','Gold']].map(function(t){return '<button class="tab'+(S.prodTab===t[0]?' on':'')+'" onclick="S.prodTab=\''+t[0]+'\';draw()">'+t[1]+'</button>';}).join('')+'<div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center" class="muted">'+STAGES.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+s.d+'"/></svg>'+s.n+'</span>'+(s.n==='Polish & Laser'?'<span style="display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+QCI+'"/></svg>QC (gold)</span>':'');}).join('')+'</div></div>';
+ h+='<div class="tabs">'+[['all','All'],['Silver','Silver'],['Gold','Gold']].map(function(t){return '<button class="tab'+(S.prodTab===t[0]?' on':'')+'" onclick="S.prodTab=\''+t[0]+'\';draw()">'+t[1]+'</button>';}).join('')+'<div style="margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center" class="muted">'+STAGES.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+s.d+'"/></svg>'+s.n+'</span>';}).join('')+'</div></div>';
  h+='<section class="card" style="padding:6px 22px">';
  list.forEach(function(o){var ls=D.lines.filter(function(l){return l.order===o.no;});var p=o.qty?Math.min(100,Math.round(o.shipped/o.qty*100)):0;
   if(ls.length>3){var op=!!S.open[o.no];var openG=(o.silverOpen||0)+ls.filter(function(l){return l.metal!=='Silver';}).reduce(function(a,l){return a+l.openGrams;},0);
@@ -537,7 +537,7 @@ function prod(){var oo=openOrders().filter(function(o){return !/Proforma/.test(o
    h+='</div>';}
   else ls.forEach(function(l){h+=lineRow(l,o);});});
  if(!list.length)h+='<p class="muted">No open production.</p>';
- h+='</section><p class="muted" style="margin-top:12px">Click a stage icon to move a product there; click the current stage to step back. Setting asks for stone info. Gold pieces pass the QC checklist before Ready. Produced quantities and grams go in through Production entry.</p>';
+ h+='</section><p class="muted" style="margin-top:12px">Click a stage icon to move a product there; click the current stage to step back. Setting asks for stone info. Produced quantities and grams go in through Production entry.</p>';
  return h;}
 
 /* ---------- SHIPMENTS ---------- */
